@@ -1,0 +1,6 @@
+with "../schild_genet_core.gpr";
+project Demo is
+   for Source_Dirs use (".");
+   for Object_Dir use "obj";
+   for Main use ("demo.adb");
+end Demo;
