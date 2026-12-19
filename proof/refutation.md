@@ -27,3 +27,22 @@ a named result field to a specific input byte. A zero-record garbage body makes
 that equality false, so gnatprove reports `not proved`. The discharge is slow
 because the equality unfolds over the full byte range, not because the contract
 is weak.
+
+## Method limitation (for anyone re-running the script)
+
+The naive garbage body has two blind spots that produce false "VACUOUS" flags,
+not real vacuous contracts:
+
+1. **Record-returning functions** — `return 0` is not a legal body for a
+   function returning a record (`Parse_Ipv4` → `IPv4_Header`), so gnatprove
+   reports a compile error, which the verdict heuristics misread as "still
+   proves". The fixed script returns a zero aggregate built from the record's
+   fields.
+2. **Expression functions** — a separate `.adb` body conflicts with an inline
+   `is (expr)` declaration (`Is_Broadcast`, `Ether_Type`, `Raw_Sum_Spec` …).
+   The fixed script substitutes the inline expression (`is (False)` / `is (0)`)
+   and skips the body.
+
+If you re-run `stub_refutation.py` and see "VACUOUS", check the gnatprove log
+first: a `body conflicts` / `expected type` error is this limitation, not a
+vacuous `Post`.

@@ -29,7 +29,9 @@ classification). The MR and boot-arithmetic parts (P5/P6) remain in the main
 Schild TCB repository and are not part of this crate, hence 435 checks here
 versus 470 there.
 - **KAT:** `ALL KAT PASS` (DHCP OFFER, DNS reply, TCP SYN-ACK).
-- **Post non-vacuity:** verified by stub refutation (`proof/refutation.md`).
+- **Post non-vacuity:** machine-refuted where practical (`schild_net_build`,
+  `schild_net_bytes`); the remaining Posts refuted by inspection — see
+  `proof/refutation.md`.
 - **Toolchain:** gnatprove **16.2.0**. 14.1.1 does not handle
   `prove_net.gpr` (CVC5 stalls on a hard VC); the supported toolchain is
   16.2.0.
