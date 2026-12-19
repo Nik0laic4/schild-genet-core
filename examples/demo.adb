@@ -21,8 +21,8 @@ begin
    Build_Ipv4 (Buf, 16#0014#, 17, Src, Dst);
    Build_Udp  (Buf, 16#04D2#, 16#0035#, 16#0008#);
 
-   I := Parse_Ipv4 (Buf);
-   U := Parse_Udp  (Buf);
+   I := Parse_Ipv4 (Buf, Buf'Length);
+   U := Parse_Udp  (Buf, Buf'Length);
 
    --  Round-trip: the parsed fields are the built fields.
    pragma Assert (I.Proto = 17);
