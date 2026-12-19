@@ -30,7 +30,8 @@ Schild TCB repository and are not part of this crate.
 - **KAT:** `ALL KAT PASS` (DHCP OFFER, DNS reply, TCP SYN-ACK).
 - **Post non-vacuity:** machine-refuted where practical (`schild_net_build`,
   `schild_net_bytes`); the remaining Posts refuted by inspection — see
-  `proof/refutation.md`.
+  `proof/refutation.md`. The full stub-refutation run takes ~30 min (the
+  record parsers are slow to discharge).
 - **Toolchain:** gnatprove **16.2.0** (for proofs only; not required to *use*
   the library). 14.1.1 does not handle `prove_net.gpr` (CVC5 stalls on a hard
   VC).
