@@ -1,0 +1,13 @@
+name = "schild_genet_core"
+description = "Proved SPARK network parsers/builders (IPv4, ARP, UDP, DHCP, DNS, TCP)"
+version = "1.0.0"
+licenses = "GPL-2.0-only"
+authors = ["Aleksandr Irganov"]
+maintainers = ["Aleksandr Irganov <nik0laich292@gmail.com>"]
+maintainers-logins = ["Nik0laic4"]
+website = "https://github.com/Nik0laic4/schild-genet-core"
+tags = ["spark", "networking", "parsers", "verification", "embedded"]
+project-files = ["schild_genet_core.gpr"]
+
+[[depends-on]]
+gnatprove = "^16.2.0"

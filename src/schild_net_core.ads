@@ -1,0 +1,149 @@
+-- Copyright (C) 2026 Aleksandr Irganov
+-- SPDX-License-Identifier: GPL-2.0-only
+
+-- =============================================================================
+-- Schild TCB — provable ARM64 protocol parsing core (P1 untrusted-input path).
+-- Variant A: byte-level records + byte-level Post (big-endian combination is
+-- done by the C shim, SPARK Off, and validated by the host KAT).
+-- =============================================================================
+
+with Interfaces; use Interfaces;
+
+package Schild_Net_Core with SPARK_Mode => On is
+
+   subtype Byte_Index is Integer range 0 .. 2047;
+   type Byte_Array is array (Byte_Index) of Unsigned_8;
+
+   type IPv4_Address is array (0 .. 3) of Unsigned_8;
+   type Mac_Address  is array (0 .. 5) of Unsigned_8;
+
+   type U16_Bytes is array (0 .. 1) of Unsigned_8;
+   type U32_Bytes is array (0 .. 3) of Unsigned_8;
+
+   Ip_Min_Len  : constant := 34;
+   Arp_Min_Len : constant := 42;
+   Udp_Min_Len : constant := 42;
+
+   type IPv4_Header is record
+      Proto     : Unsigned_8;
+      Total_Len : U16_Bytes;
+      Src       : IPv4_Address;
+      Dst       : IPv4_Address;
+   end record;
+
+   type Arp_Frame is record
+      Opcode     : U16_Bytes;
+      Sender_Mac : Mac_Address;
+      Sender_Ip  : IPv4_Address;
+      Target_Ip  : IPv4_Address;
+   end record;
+
+   type Udp_Header is record
+      Sport : U16_Bytes;
+      Dport : U16_Bytes;
+      Len   : U16_Bytes;
+   end record;
+
+   function Parse_Ipv4 (Frame : Byte_Array) return IPv4_Header
+     with Pre  => Frame'Length >= Ip_Min_Len,
+          Post => Parse_Ipv4'Result.Proto = Frame (23)
+                  and Parse_Ipv4'Result.Total_Len (0) = Frame (16)
+                  and Parse_Ipv4'Result.Total_Len (1) = Frame (17)
+                  and Parse_Ipv4'Result.Src (0) = Frame (26)
+                  and Parse_Ipv4'Result.Src (1) = Frame (27)
+                  and Parse_Ipv4'Result.Src (2) = Frame (28)
+                  and Parse_Ipv4'Result.Src (3) = Frame (29)
+                  and Parse_Ipv4'Result.Dst (0) = Frame (30)
+                  and Parse_Ipv4'Result.Dst (1) = Frame (31)
+                  and Parse_Ipv4'Result.Dst (2) = Frame (32)
+                  and Parse_Ipv4'Result.Dst (3) = Frame (33);
+
+   function Parse_Arp (Frame : Byte_Array) return Arp_Frame
+     with Pre  => Frame'Length >= Arp_Min_Len,
+          Post => Parse_Arp'Result.Opcode (0) = Frame (20)
+                  and Parse_Arp'Result.Opcode (1) = Frame (21)
+                  and Parse_Arp'Result.Sender_Mac (0) = Frame (22)
+                  and Parse_Arp'Result.Sender_Mac (1) = Frame (23)
+                  and Parse_Arp'Result.Sender_Mac (2) = Frame (24)
+                  and Parse_Arp'Result.Sender_Mac (3) = Frame (25)
+                  and Parse_Arp'Result.Sender_Mac (4) = Frame (26)
+                  and Parse_Arp'Result.Sender_Mac (5) = Frame (27)
+                  and Parse_Arp'Result.Sender_Ip (0) = Frame (28)
+                  and Parse_Arp'Result.Sender_Ip (1) = Frame (29)
+                  and Parse_Arp'Result.Sender_Ip (2) = Frame (30)
+                  and Parse_Arp'Result.Sender_Ip (3) = Frame (31)
+                  and Parse_Arp'Result.Target_Ip (0) = Frame (38)
+                  and Parse_Arp'Result.Target_Ip (1) = Frame (39)
+                  and Parse_Arp'Result.Target_Ip (2) = Frame (40)
+                  and Parse_Arp'Result.Target_Ip (3) = Frame (41);
+
+   function Parse_Udp (Frame : Byte_Array) return Udp_Header
+     with Pre  => Frame'Length >= Udp_Min_Len,
+          Post => Parse_Udp'Result.Sport (0) = Frame (34)
+                  and Parse_Udp'Result.Sport (1) = Frame (35)
+                  and Parse_Udp'Result.Dport (0) = Frame (36)
+                  and Parse_Udp'Result.Dport (1) = Frame (37)
+                  and Parse_Udp'Result.Len (0) = Frame (38)
+                  and Parse_Udp'Result.Len (1) = Frame (39);
+
+   Dhcp_Min_Len : constant := 62;
+
+   type Dhcp_Offer is record
+      Valid  : Boolean;
+      Yiaddr : IPv4_Address;
+   end record;
+
+   function Parse_Dhcp_Offer (Frame : Byte_Array) return Dhcp_Offer
+     with Pre  => Frame'Length >= Dhcp_Min_Len,
+          Post => Parse_Dhcp_Offer'Result.Valid =
+                    ((Frame (12) = 16#08#) and (Frame (13) = 16#00#)
+                     and (Frame (23) = 16#11#)
+                     and (Frame (36) = 16#00#) and (Frame (37) = 16#44#)
+                     and (Frame (42) = 16#02#))
+                  and Parse_Dhcp_Offer'Result.Yiaddr (0) = Frame (58)
+                  and Parse_Dhcp_Offer'Result.Yiaddr (1) = Frame (59)
+                  and Parse_Dhcp_Offer'Result.Yiaddr (2) = Frame (60)
+                  and Parse_Dhcp_Offer'Result.Yiaddr (3) = Frame (61);
+
+   Dns_Min_Len : constant := 42;
+
+   type Dns_Header is record
+      Valid   : Boolean;
+      Udp_Len : U16_Bytes;
+   end record;
+
+   function Parse_Dns_Header (Frame : Byte_Array) return Dns_Header
+     with Pre  => Frame'Length >= Dns_Min_Len,
+          Post => Parse_Dns_Header'Result.Valid =
+                    ((Frame (12) = 16#08#) and (Frame (13) = 16#00#)
+                     and (Frame (23) = 16#11#)
+                     and (Frame (34) = 16#00#) and (Frame (35) = 16#35#)
+                     and (Frame (42) = 16#12#) and (Frame (43) = 16#34#)
+                     and (Frame (44) and 16#80#) /= 0
+                     and (Frame (48) /= 16#00# or Frame (49) /= 16#00#)
+                     and (Frame (38) /= 16#00# or Frame (39) >= 12))
+                  and Parse_Dns_Header'Result.Udp_Len (0) = Frame (38)
+                  and Parse_Dns_Header'Result.Udp_Len (1) = Frame (39);
+
+   function Extract_Dns_A (Frame : Byte_Array; Udp_Len : Integer) return IPv4_Address
+     with Pre => Frame'Length >= Dns_Min_Len and Udp_Len in 0 .. 65535;
+
+   Tcp_Min_Len : constant := 88;
+
+   type Tcp_Segment is record
+      Valid       : Boolean;
+      Seq         : U32_Bytes;
+      Ack         : U32_Bytes;
+      Flags       : Unsigned_8;
+      Total_Len   : U16_Bytes;
+      Payload_Off : Integer;
+   end record;
+
+   function Parse_Tcp (Frame : Byte_Array) return Tcp_Segment
+     with Pre  => Frame'Length >= Tcp_Min_Len,
+          Post => (Parse_Tcp'Result.Valid =
+                     ((Frame (12) = 16#08#) and (Frame (13) = 16#00#)
+                      and (Frame (23) = 16#06#)))
+                  and (Parse_Tcp'Result.Payload_Off in 14 .. 134);
+
+end Schild_Net_Core;

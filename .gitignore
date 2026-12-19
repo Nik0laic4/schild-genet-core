@@ -1,0 +1,9 @@
+# Alire
+/alire/
+# build artifacts
+/obj/
+/lib/
+/proof/obj/
+*.o
+*.ali
+/config/

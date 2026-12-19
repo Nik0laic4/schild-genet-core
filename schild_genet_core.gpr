@@ -1,0 +1,9 @@
+-- Schild Genet Core — proved SPARK network frame parsers and builders
+-- (IPv4, ARP, UDP, DHCP, DNS, TCP), network-only units (phases P1-P4).
+library project Schild_Genet_Core is
+   for Source_Dirs use ("src");
+   for Object_Dir use "obj";
+   for Library_Name use "schild_genet_core";
+   for Library_Dir use "lib";
+   for Library_Kind use "static";
+end Schild_Genet_Core;

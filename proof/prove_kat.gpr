@@ -1,0 +1,6 @@
+-- Schild Genet Core — host-side KAT for the SPARK protocol parsers.
+project Prove_Kat is
+   for Source_Dirs use ("../src", "../tests");
+   for Object_Dir use "obj";
+   for Main use ("schild_net_core_kat.adb");
+end Prove_Kat;
