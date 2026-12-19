@@ -6,7 +6,7 @@ import os, re, shutil, subprocess, sys
 
 CRATE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(CRATE, "src")
-GNATPROVE = "/home/null/.alire/bin/gnatprove"   # FSF 16.2.0
+GNATPROVE = os.environ.get("GNATPROVE", shutil.which("gnatprove") or "gnatprove")
 TMP = "/tmp/schild_genet_core_stub"
 
 def read(p): return open(p, encoding="utf-8", errors="ignore").read()

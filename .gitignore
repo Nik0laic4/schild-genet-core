@@ -1,7 +1,7 @@
 # Alire
 /alire/
 # build artifacts
-/obj/
+obj/
 /lib/
 /proof/obj/
 *.o

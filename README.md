@@ -20,21 +20,20 @@ the original fields.
 
 ## Status
 
-- **Proved at SPARK Level 4:** 435 checks, 0 unproved, 0 warnings
-  (`gnatprove -P proof/prove_net.gpr --mode=all --level=4` → 352 checks,
-  `gnatprove -P proof/prove_kat.gpr --mode=all --level=4` → 83 checks).
+- **Proved at SPARK Level 4:** 382 checks, 0 unproved, 0 warnings
+  (`gnatprove -P proof/prove_net.gpr --mode=all --level=4`;
+  `proof/prove_kat.gpr` analyzes the same closure and confirms 0 unproved).
 
 This crate covers P1–P4 (network parsers, builders, checksums, frame
 classification). The MR and boot-arithmetic parts (P5/P6) remain in the main
-Schild TCB repository and are not part of this crate, hence 435 checks here
-versus 470 there.
+Schild TCB repository and are not part of this crate.
 - **KAT:** `ALL KAT PASS` (DHCP OFFER, DNS reply, TCP SYN-ACK).
 - **Post non-vacuity:** machine-refuted where practical (`schild_net_build`,
   `schild_net_bytes`); the remaining Posts refuted by inspection — see
   `proof/refutation.md`.
-- **Toolchain:** gnatprove **16.2.0**. 14.1.1 does not handle
-  `prove_net.gpr` (CVC5 stalls on a hard VC); the supported toolchain is
-  16.2.0.
+- **Toolchain:** gnatprove **16.2.0** (for proofs only; not required to *use*
+  the library). 14.1.1 does not handle `prove_net.gpr` (CVC5 stalls on a hard
+  VC).
 
 ## Trusted seams
 

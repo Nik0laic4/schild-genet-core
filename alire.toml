@@ -9,5 +9,3 @@ website = "https://github.com/Nik0laic4/schild-genet-core"
 tags = ["spark", "networking", "parsers", "verification", "embedded"]
 project-files = ["schild_genet_core.gpr"]
 
-[[depends-on]]
-gnatprove = "^16.2.0"
