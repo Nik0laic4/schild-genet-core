@@ -33,13 +33,25 @@ binding, which a zero-return body cannot satisfy.
    struggle with `mod 16` + array indexing on a garbage body, so the stub proof
    does not discharge within `--timeout=40` per VC. The `Post` is still
    refutable by inspection: a zero record has `Seq = (0,0,0,0)`, which cannot
-   equal `Frame (Tcp_Header_Off + 4 .. 7)` for arbitrary `Frame`.
+   equal `Frame (Tcp_Header_Off + 4 .. 7)` for arbitrary `Frame`. Manual
+   argument for the common case `Frame(14) = 0x45` (IHL = 5, no options):
+   `Tcp_Header_Off = 14 + 5·4 = 34`, so `Seq = Frame(38..41)`,
+   `Ack = Frame(42..45)`, `Flags = Frame(47)` — a zero record cannot match
+   these, hence the `Post` is not vacuous. (The `Post` uses the computed
+   `Tcp_Header_Off`, not the fixed `38..45`, so it stays correct for IHL > 5.)
 2. **`Extract_Dns_A`'s `Post` is a sentinel, not a full spec.** The contract is
    `not Valid => Ip = (0,0,0,0)` — it fixes the not-found marker, and the
    "not found" garbage body (`Valid => False, Ip => 0`) satisfies it *by design*.
-   The full well-formedness of the A record depends on the QNAME/NAME-skip
-   loop, which is not expressed here; a ghost spec for that skip is future work
-   (v1.1). This is the weakest contract in the crate and is flagged, not hidden.
+   A full ghost spec was attempted (`Label_End`/`Name_End` recursive ghosts +
+   `A_Record_At` condition), but it is **intractable**: the label skip has a
+   variable step `Off := Off + Frame(Off) + 1` (the label length is an
+   arbitrary byte), and the provers do not discharge the non-linear
+   array-traversal recursion. This is the same class as `Parse_Tcp`'s
+   computed offset below. The name compression is *not* the issue — the parser
+   skips the 2-byte `0xC0` pointer (`Off + 2`) rather than following it, so
+   there is no pointer-chain recursion to bound. The KAT exercises the full
+   logic (uncompressed QNAME + compressed answer NAME). The sentinel `Post`
+   is the honest baseline; the full spec is future work (v1.1).
 
 ## Method limitation (for anyone re-running the script)
 
