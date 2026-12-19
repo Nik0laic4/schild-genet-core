@@ -68,6 +68,11 @@ gnatprove -P proof/prove_net.gpr --mode=all --level=4  # the Level-4 proof
   no reassembly.
 - No IPv6, no IPv4 fragmentation, no IPv4 options.
 - The two C shims are trusted; their bodies are not proved.
+- `Extract_Dns_A` does **not** resolve a name: a compressed answer NAME
+  (`0xC0xx`) is skipped (2 bytes), not followed. Correct for extracting the
+  A record (the RDATA lies right after the NAME), but not name resolution.
+  Its `Post` guarantees only `not Valid => Ip = (0,0,0,0)`; the exact
+  returned `Ip` is verified by the KAT, not by proof.
 
 ## License
 
