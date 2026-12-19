@@ -51,7 +51,10 @@ binding, which a zero-return body cannot satisfy.
    skips the 2-byte `0xC0` pointer (`Off + 2`) rather than following it, so
    there is no pointer-chain recursion to bound. The KAT exercises the full
    logic (uncompressed QNAME + compressed answer NAME). The sentinel `Post`
-   is the honest baseline; the full spec is future work (v1.1).
+   is the honest baseline; the full spec is future work (v1.1). Most likely
+   tractable route for v1.1: bound the label count (`Max_Labels : constant :=
+   16`) and unroll the skip into a fixed number of steps (as done for the NTT),
+   so the step becomes linear in a fixed iteration count and SMT discharges it.
 
 ## Method limitation (for anyone re-running the script)
 
